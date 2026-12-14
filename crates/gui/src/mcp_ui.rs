@@ -8,7 +8,6 @@ pub struct McpPanel {
     address: String,
     network: bool,
     reveal: bool,
-    profile: String,
     confirm_start: bool,
     confirm_regenerate: bool,
     error: Option<String>,
@@ -20,7 +19,6 @@ impl Default for McpPanel {
             address: "127.0.0.1:8765".into(),
             network: false,
             reveal: false,
-            profile: String::new(),
             confirm_start: false,
             confirm_regenerate: false,
             error: None,
@@ -168,38 +166,6 @@ impl McpPanel {
         });
         ui.add_space(8.0);
         crate::widgets::group_box(ui, "Connect an assistant", t.card, |ui| {
-        ui.label("Local command (stdio): the assistant starts this installed program. This works independently of the HTTP switch and needs no HTTP token. Run it as the same user as BroSSH.");
-        let profiles = core.profiles();
-        match audit::observe(profiles, "mcp", "contents", file!(), line!()) {
-            Ok(profiles) => {
-                if !profiles.iter().any(|p| p.name == self.profile) {
-                    self.profile = profiles.first().map(|p| p.name.clone()).unwrap_or_default();
-                }
-                egui::ComboBox::from_label("Profile for command")
-                    .selected_text(if self.profile.is_empty() {
-                        "No saved profiles"
-                    } else {
-                        &self.profile
-                    })
-                    .show_ui(ui, |ui| {
-                        for p in profiles {
-                            ui.selectable_value(&mut self.profile, p.name.clone(), &p.name);
-                        }
-                    });
-            }
-            Err(_) => {
-                ui.label("Unlock the vault to choose a saved profile.");
-            }
-        }
-        let profile = if self.profile.is_empty() {
-            "<name>"
-        } else {
-            &self.profile
-        };
-        let command = format!("brossh-mcp --profile {}", shell_arg(profile));
-        copy_detail(ui, "Copy command", &command);
-        ui.weak("The profile argument is accepted for compatibility. It does not restrict access; tools choose their profile or session explicitly.");
-        ui.add_space(8.0);
         let endpoint = status.address.map(|a| format!("http://{a}/mcp"));
         ui.label("HTTP endpoint: paste this address into an assistant that supports Streamable HTTP, then add the Authorization header below.");
         if let Some(endpoint) = &endpoint {
@@ -255,11 +221,10 @@ impl McpPanel {
                 });
             });
         }
-        ui.collapsing("Example: Claude Desktop local command", |ui| {
-            ui.label("In Claude Desktop Settings → Developer → Edit Config, merge this entry into mcpServers. Use the installed binary's absolute path if it is not on PATH. Restart Claude Desktop. This example uses stdio, not HTTP.");
-            let config = serde_json::json!({"mcpServers":{"brossh":{"command":"brossh-mcp","args":["--profile",profile]}}});
+        ui.collapsing("Example: HTTP client configuration", |ui| {
+            ui.label("For assistants that support Streamable HTTP, use the endpoint above and the header Authorization: Bearer YOUR_TOKEN. Replace YOUR_TOKEN privately; no real token is included in this example.");
+            let config = serde_json::json!({"mcpServers":{"brossh":{"url":"http://127.0.0.1:8765/mcp","headers":{"Authorization":"Bearer YOUR_TOKEN"}}}});
             copy_detail(ui, "Copy example", &serde_json::to_string_pretty(&config).unwrap_or_default());
-            ui.label("For HTTP clients, use the endpoint above and Authorization: Bearer YOUR_TOKEN. Replace YOUR_TOKEN privately; no real token is included in this example.");
         });
         });
         ui.add_space(8.0);
@@ -309,9 +274,6 @@ fn copy_detail(ui: &mut Ui, label: &str, value: &str) {
             ui.ctx().copy_text(value.to_owned());
         }
     });
-}
-fn shell_arg(value: &str) -> String {
-    format!("'{}'", value.replace('\'', "'\\''"))
 }
 fn switch(ui: &mut Ui, t: &Tokens, on: bool) -> egui::Response {
     let size = egui::vec2(72.0, crate::dialogs::CONTROL_HEIGHT);

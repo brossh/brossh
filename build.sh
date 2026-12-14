@@ -31,9 +31,9 @@ say() { printf '%s\n' "$*" >&2; }
 
 
 build_musl() {
-    say "== musl: cli (brossh), installer (headless)"
+    say "== musl: installer (headless)"
     CARGO_BUILD_JOBS="$JOBS" cargo build --release --target "$TARGET" \
-        -p cli -p installer --no-default-features
+        -p installer --no-default-features
 }
 
 
@@ -51,7 +51,6 @@ dist() {
     cp "$GLIBC217_DIR/release/brossh-installer" "$DIST/brossh-installer"
     chmod +x "$DIST/brossh-installer"
     cp "$GLIBC217_DIR/release/brossh-gui" "$PAYLOAD_DIR/brossh-gui"
-    cp "target/$TARGET/release/brossh" "$PAYLOAD_DIR/brossh"
     say "дистрибутив готов: $DIST"
     find "$DIST" -maxdepth 2 -type f -printf '  %P  %s bytes\n' | sort
 }

@@ -10,8 +10,7 @@ CARGO_TARGET_DIR="$(cd "$CARGO_TARGET_DIR" && pwd)"
 export CARGO_TARGET_DIR
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
 case "${1:-}" in
-  '') (cd "$ROOT" && cargo build --release --locked -p cli &&
-       cargo rustc --release --locked -p gui --bin brossh-gui -- -C lto=off) ;;
+  '') (cd "$ROOT" && cargo rustc --release --locked -p gui --bin brossh-gui -- -C lto=off) ;;
   --skip-build) ;;
   *) echo "usage: $0 [--skip-build]" >&2; exit 2 ;;
 esac
@@ -37,16 +36,14 @@ WORK="$(mktemp -d "$CARGO_TARGET_DIR/package.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 APP_ID=io.github.brossh.BroSSH
 APPDIR="$WORK/BroSSH.AppDir"
-for bin in brossh-gui brossh; do
+for bin in brossh-gui; do
   install -Dm755 "$CARGO_TARGET_DIR/release/$bin" "$APPDIR/usr/bin/$bin"
 done
-bash "$HERE/bundle-libs.sh" "$APPDIR/usr/lib" "$APPDIR/usr/bin/brossh-gui" "$APPDIR/usr/bin/brossh"
+bash "$HERE/bundle-libs.sh" "$APPDIR/usr/lib" "$APPDIR/usr/bin/brossh-gui"
 if readelf -d "$APPDIR/usr/bin/brossh-gui" 2>/dev/null | grep -q 'libsmbclient\.so'; then
   bash "$HERE/bundle-samba-modules.sh" "$APPDIR"
 fi
 bash "$HERE/relocate-libs.sh" "$APPDIR"
-ln -s brossh "$APPDIR/usr/bin/brossh-ctrl"
-ln -s brossh "$APPDIR/usr/bin/brossh-mcp"
 install -Dm644 "$HERE/$APP_ID.desktop" "$APPDIR/usr/share/applications/$APP_ID.desktop"
 install -Dm644 "$HERE/$APP_ID.xml" "$APPDIR/usr/share/mime/packages/$APP_ID.xml"
 install -Dm644 "$HERE/$APP_ID.png" "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APP_ID.png"

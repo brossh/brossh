@@ -161,7 +161,7 @@ pub fn install_client(plan: &Plan) -> Result<(), String> {
         fs::set_permissions(&bindir, fs::Permissions::from_mode(0o755))
             .map_err(|e| format!("chmod {}: {e}", bindir.display()))?;
     }
-    for bin in ["brossh-gui", "brossh"] {
+    for bin in ["brossh-gui"] {
         let dest = bindir.join(bin);
         copy_payload(bin, &dest)?;
         #[cfg(unix)]
@@ -176,13 +176,8 @@ pub fn install_client(plan: &Plan) -> Result<(), String> {
         }
     }
     
-    #[cfg(unix)]
-    {
-        let _ = std::os::unix::fs::symlink("brossh", bindir.join("brossh-ctrl"));
-        let _ = std::os::unix::fs::symlink("brossh", bindir.join("brossh-mcp"));
-    }
     if plan.path_symlink {
-        let target = bindir.join("brossh");
+        let target = bindir.join("brossh-gui");
         #[cfg(unix)]
         {
             let _ = std::os::unix::fs::symlink(&target, "/usr/local/bin/brossh");

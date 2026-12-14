@@ -8,7 +8,7 @@
 
 </div>
 
-`BroSSH` is a Rust SSH client (GUI + CLI) that puts your daily server tools in one local window: terminal, SFTP, tunnels, an encrypted vault, and multi-protocol access (RDP, VNC, Telnet, Serial, Mosh, SMB). It also gives AI agents safe access through **MCP**. Routine commands run live in the same terminal you are watching. Dangerous or opaque commands pause in an approval queue, with a decoded preview of **what will actually run**.
+`BroSSH` is a Rust desktop SSH client that puts your daily server tools in one local window: terminal, SFTP, tunnels, an encrypted vault, and multi-protocol access (RDP, VNC, Telnet, Serial, Mosh, SMB). It also gives AI agents safe access through **MCP**. Routine commands run live in the same terminal you are watching. Dangerous or opaque commands pause in an approval queue, with a decoded preview of **what will actually run**.
 
 > **Zero cloud accounts** · **~0% idle CPU** · **80+ MCP tools** · **Deterministic (non-AI) risk classifier** · **661 passing tests**
 
@@ -37,18 +37,18 @@ Letting AI agents touch real servers usually forces a bad trade-off:
 
 **BroSSH takes a third path:** fast hands for the agent, final word for the human, enforced by deterministic code rather than another LLM.
 
-Separately, the SSH client itself is usually a pile of tools: profiles in one app, SFTP in another, tunnels in a shell history, keys in `~/.ssh`, host fingerprints nobody checks. BroSSH puts them in one window and exposes the same capabilities through a CLI.
+Separately, the SSH client itself is usually a pile of tools: profiles in one app, SFTP in another, tunnels in a shell history, keys in `~/.ssh`, host fingerprints nobody checks. BroSSH puts them in one window.
 
 ---
 
 ## How the AI-agent safety model works
 
-BroSSH includes a built-in MCP server (`brossh-mcp`). It binds to `127.0.0.1` by default and is protected by a 256-bit bearer token (owner-only file permissions) plus strict `Origin`/`Host` header checks. There is no hidden channel: every agent command runs in the same live **Shared Terminal** you see.
+BroSSH (`brossh-gui`) includes a built-in MCP server, served over HTTP by the running desktop app. It binds to `127.0.0.1` by default and is protected by a 256-bit bearer token (owner-only file permissions) plus strict `Origin`/`Host` header checks. There is no hidden channel: every agent command runs in the same live **Shared Terminal** you see.
 
 ```mermaid
 sequenceDiagram
     participant Agent as AI Agent
-    participant MCP as brossh-mcp
+    participant MCP as BroSSH MCP server
     participant Cls as command_risk.rs (rules, no AI)
     participant Human as Human (GUI)
 
@@ -78,7 +78,7 @@ sequenceDiagram
 
 ## Using BroSSH with an MCP client
 
-1. Start BroSSH (`brossh-gui`) and enable the MCP server in the GUI. By default it listens on **`http://127.0.0.1:8765/mcp`**.
+1. Start BroSSH (`brossh-gui`) and turn on **Allow HTTP connections** in the GUI's MCP window (*AI assistant connection (MCP)*). The endpoint address and token can be copied from that window. By default it listens on **`http://127.0.0.1:8765/mcp`**.
 2. The bearer token is stored in **`~/.local/share/brossh/mcp-token`** (owner-only). It can be regenerated from the GUI. **Treat it like a password and never commit or paste it anywhere.**
 3. Point your MCP client at the URL and send the token as a header. Generic example (the exact config format depends on your client):
 
@@ -102,12 +102,7 @@ curl -s http://127.0.0.1:8765/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"curl","version":"0"}}}'
 ```
 
-Other ways to run it:
-
-```bash
-brossh mcp --stdio [--profile NAME]              # stdio transport, for clients that spawn a process
-brossh mcp --http 127.0.0.1:8765 [--token-file P] # standalone HTTP server
-```
+BroSSH connects assistants over HTTP only; keep `brossh-gui` running while an agent uses it.
 
 The server exposes 80+ tools, subscribable `brossh://` resources (sessions, tunnels, profiles, keys, challenges, transfers, session log), workflow prompts, and structured errors with a *retry / ask a human / stop* hint.
 
@@ -172,7 +167,7 @@ BroSSH is a daily-driver workbench for sysadmins, DevOps/SREs and security engin
 <details>
 <summary><strong>5. Tunnels, other protocols &amp; network scanner</strong> (RDP, VNC, SMB, WoL + LUKS)</summary>
 
-- **Tunnels &amp; proxies:** local (`-L`), remote (`-R`), dynamic SOCKS (`-D`), saved tunnels applied on connect, a SOCKS+HTTP proxy bridge, inbound forwarding; controllable from GUI, CLI and MCP.
+- **Tunnels &amp; proxies:** local (`-L`), remote (`-R`), dynamic SOCKS (`-D`), saved tunnels applied on connect, a SOCKS+HTTP proxy bridge, inbound forwarding; controllable from the GUI and MCP.
 - **Other protocols:** RDP (FreeRDP 3: clipboard, printers, smart cards), VNC (`libvncclient`), Telnet, Serial, Mosh, SMB browsing/mounting, WebDAV and FTPS via *Open remote filesystem*. S3 (`s3://`) exists in code but is **off by default** (build feature `s3`).
 - **Network scanner:** ICMP/ARP discovery, Quick/Ports/Shares presets, NetBIOS/mDNS names, MAC OUI lookup, SMB shares, CSV/JSON export (CSV formula-injection safe).
 - **Fleet management:** tag/prefix grouping, bulk actions, system-tray status, and **Wake-on-LAN → wait for boot → unlock LUKS over SSH → connect**.
@@ -180,10 +175,10 @@ BroSSH is a daily-driver workbench for sysadmins, DevOps/SREs and security engin
 </details>
 
 <details>
-<summary><strong>6. Automation &amp; program security</strong> (CLI, control API, audit log)</summary>
+<summary><strong>6. Automation &amp; program security</strong> (MCP, control API, audit log)</summary>
 
-- **CLI (`brossh`):** `profile`, `sftp`, `terminal`, `rdp`, `tunnel`, `key`, `app-settings`, `services`, `events`, `mcp`, `telnet`, `serial`, profile import/export. A local-socket **control API** (`0700` directory, peer-UID check) with the `brossh-ctrl` client and event streams.
-- **MCP server (`brossh-mcp`):** see above.
+- **MCP server:** HTTP endpoint built into `brossh-gui`; see above.
+- **Control API:** a local-socket channel (`0700` directory, peer-UID check) with event streams, used internally by the MCP server.
 - **Hardening:** host key modes *Strict* / *TOFU* (default) / *Ask*, with a GUI prompt when a fingerprint changes; `[REDACTED]` secrets in debug output; optional structured audit log in 13 domains; HTTPS-only updates verified by size and SHA-256.
 
 </details>
@@ -201,7 +196,7 @@ BroSSH is a daily-driver workbench for sysadmins, DevOps/SREs and security engin
 | **Termius** | Polished cross-platform client with cloud sync. | **100% local encrypted vault**, no account or cloud sync. Built-in MCP server with a human-controlled approval queue. |
 | **PuTTY / KiTTY** | Lightweight, battle-tested classic. | Tabs, dual-pane SFTP, tunnels, vault and profile search in one window instead of separate tools. |
 | **MobaXterm** | Feature-rich all-in-one client focused on Windows. | Rust + Alacritty and FUSE mounting, native to Linux workflows, designed around safe AI-agent collaboration. |
-| **SecureCRT** | Commercial client with strong scripting. | Automation via CLI, local control API, and human-in-the-loop MCP. |
+| **SecureCRT** | Commercial client with strong scripting. | Automation via the local control API and human-in-the-loop MCP. |
 | **Plain OpenSSH** | The gold standard: reliable and ubiquitous. | BroSSH complements it (reads `~/.ssh/config`) with an encrypted vault, SFTP queues, one-click tunnels, and an AI approval queue. |
 
 Comparisons are deliberately general; check each product's current documentation.
@@ -212,14 +207,9 @@ Comparisons are deliberately general; check each product's current documentation
 
 > **Platform status:** Linux (x86_64, aarch64) only for now. macOS and Windows are on the roadmap.
 
-**AppImage** (built by `packaging/linux/package.sh`, includes `zsync` update information):
+**Tarball** (`brossh-gui-<version>-linux-<arch>.tar.gz`): unpack and run `brossh-gui`. AI assistants connect to its built-in HTTP MCP server (see above); no separate console program is shipped.
 
-```bash
-chmod +x brossh-0.1.0-linux-x86_64.AppImage
-./brossh-0.1.0-linux-x86_64.AppImage            # launches the GUI
-```
-
-**Tarball** (`brossh-<version>-linux-<arch>.tar.gz`): unpack and run `bin/brossh-gui` or `bin/brossh`; `brossh-ctrl` and `brossh-mcp` are symlinks to `brossh`.
+An AppImage can also be built with `packaging/linux/package.sh`.
 
 Pre-built artifacts are not published in this repository's tree. Build them yourself as shown below.
 
@@ -232,13 +222,12 @@ Requires a recent stable Rust toolchain (the GUI crate declares `rust-version = 
 ```bash
 git clone https://github.com/brossh/brossh.git
 cd brossh
-cargo build --release -p cli              # brossh, brossh-ctrl, brossh-mcp
-cargo build --release -p gui              # brossh-gui
+cargo build --release -p gui              # brossh-gui (target/release/brossh-gui)
 ```
 
 **System packages** (Ubuntu 24.04 names, see `packaging/linux/Dockerfile`): `build-essential clang cmake pkg-config libclang-dev libssl-dev freerdp3-dev libwinpr3-dev libsmbclient-dev libgtk-3-dev libglib2.0-dev libwayland-dev libxkbcommon-dev libfontconfig1-dev libfreetype-dev libx11-dev libx11-xcb-dev libxcb-shape0-dev libxcb-xfixes0-dev libudev-dev libdbus-1-dev` plus **libvncclient from LibVNCServer 0.9.15** (built from source in the Dockerfile).
 
-**Package an AppImage + tarball**
+**Package a tarball (and optional AppImage)**
 
 ```bash
 # reproducible, in Docker (Ubuntu 24.04 builder image):
@@ -248,11 +237,11 @@ packaging/linux/build-portable.sh
 packaging/linux/package.sh
 ```
 
-Output goes to `dist/`: `brossh-<version>-linux-<arch>.AppImage`, `.AppImage.zsync`, `.tar.gz` and a `.sha256` file. The AppImage tooling is downloaded and checked against pinned SHA-256 digests.
+Output goes to `dist/`: `brossh-<version>-linux-<arch>.tar.gz` containing `bin/brossh-gui`, plus the optional `.AppImage`, `.AppImage.zsync` and a `.sha256` file. The AppImage tooling is downloaded and checked against pinned SHA-256 digests.
 
 **Other scripts**
 
-- `build.sh`: maintainer's installer build (musl CLI + glibc-2.17-compatible GUI + `brossh-installer`). It needs a custom cross toolchain; override `GNUC` / `GNUXX` to point at your own compilers.
+- `build.sh`: maintainer's installer build (glibc-2.17-compatible `brossh-gui` + `brossh-installer`). It needs a custom cross toolchain; override `GNUC` / `GNUXX` to point at your own compilers.
 - `scripts/live-acceptance.sh`, `scripts/brossh-test-cycle.sh`: manual end-to-end checks against a throw-away test VM (see the variables at the top of each script).
 
 Run the tests with `cargo test --workspace` (some tests are `#[ignore]`d because they need local services such as a WebDAV stand).
@@ -264,9 +253,8 @@ Run the tests with `cargo test --workspace` (some tests are `#[ignore]`d because
 | Path | What it is |
 | :--- | :--- |
 | `crates/gui` | `brossh-gui`: egui desktop app (terminal, SFTP UI, profile editor, agent approval UI) and the `command_risk.rs` classifier (`crates/gui/src/core/`) |
-| `crates/cli` | `brossh` command-line client (also dispatches as `brossh-ctrl` / `brossh-mcp`) |
-| `crates/mcp` | MCP server (`brossh-mcp`): stdio / authenticated HTTP transports and tool definitions, talking to the app over the control socket |
-| `crates/control` | local control API and `brossh-ctrl` |
+| `crates/mcp` | MCP server: authenticated HTTP transport (built into `brossh-gui`) and tool definitions, talking to the app over the control socket |
+| `crates/control` | local control API |
 | `crates/ssh-transport` | SSH transport, auth, tunnels, SFTP |
 | `crates/vault-core` | encrypted vault, profiles, `.vssh` files |
 | `crates/keyring` | key generation/import/export, `ssh-agent` (vendored `ssh-key` / `rooste-keys` in `crates/keyring/vendor`) |
