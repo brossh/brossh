@@ -1,0 +1,30 @@
+[package]
+name = "keyring"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.85"
+[dependencies]
+audit = { package = "brossh-audit-log", path = "../audit-log" }
+vault-core = { path = "../vault-core" }
+ssh-key = { version = "=0.7.0-rc.11", features = ["crypto", "encryption", "getrandom", "ppk"] }
+
+rand = "0.10"
+thiserror.workspace = true
+zeroize.workspace = true
+rooste-keys = { version = "=0.2.1", path = "vendor/rooste-keys" }
+ssh-encoding = "0.3"
+signature = "3"
+sha2 = "0.11"
+rsa = "=0.10.0-rc.18"
+p256 = { version = "0.14", features = ["pkcs8"] }
+ed25519-dalek = { version = "3", features = ["pkcs8"] }
+pkcs8 = { version = "0.11", features = ["pem"] }
+base64 = "0.22"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time"] }
+tempfile = "3"
+[dev-dependencies]
+
+ssh-transport = { path = "../ssh-transport" }
+
+russh = { version = "0.64", default-features = false, features = ["ring", "flate2", "rsa"] }

@@ -1,0 +1,109 @@
+
+
+
+
+
+
+
+
+
+
+
+[package]
+edition = "2024"
+rust-version = "1.95"
+name = "rooste-keys"
+version = "0.2.1"
+authors = ["Martin Vooremäe"]
+build = false
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "Internal crate of Rooste SSH: key generation, .ppk import/export and an SSH agent. Not a stable API."
+homepage = "https://github.com/rooste-ssh/rooste-ssh"
+keywords = [
+    "ssh",
+    "ssh-agent",
+    "putty",
+    "keys",
+]
+categories = ["cryptography"]
+license = "MIT"
+repository = "https://github.com/rooste-ssh/rooste-ssh"
+
+[lib]
+name = "rooste_keys"
+path = "src/lib.rs"
+
+[[test]]
+name = "ppk_fixtures"
+path = "tests/ppk_fixtures.rs"
+
+[dependencies.aes]
+version = "0.9.3"
+
+[dependencies.argon2]
+version = "0.6.0"
+
+[dependencies.cbc]
+version = "0.2.1"
+
+[dependencies.futures]
+version = "0.3.34"
+
+[dependencies.hex]
+version = "0.4.3"
+
+[dependencies.hmac]
+version = "0.13.0"
+
+[dependencies.rand]
+version = "0.10.3"
+
+[dependencies.russh]
+version = "0.64.1"
+features = [
+    "ring",
+    "flate2",
+    "rsa",
+]
+default-features = false
+
+[dependencies.sha2]
+version = "0.11.1"
+
+[dependencies.tempfile]
+version = "3.27.0"
+
+[dependencies.thiserror]
+version = "2.0.21"
+
+[dependencies.tokio]
+version = "1.53.3"
+features = [
+    "rt-multi-thread",
+    "macros",
+    "net",
+    "io-util",
+    "io-std",
+    "sync",
+    "time",
+    "signal",
+    "fs",
+]
+
+[dependencies.zeroize]
+version = "1.9.1"
+
+[dev-dependencies.rooste-protocols]
+version = "=0.2.1"
+
+[lints.clippy.all]
+level = "warn"
+priority = -1
+
+[lints.rust]
+missing_debug_implementations = "warn"
+unsafe_code = "forbid"

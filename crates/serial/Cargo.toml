@@ -1,0 +1,11 @@
+[package]
+name = "brossh-serial"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio-serial = "5.5"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt", "io-util", "time"] }

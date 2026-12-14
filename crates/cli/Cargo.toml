@@ -1,0 +1,32 @@
+[package]
+name = "cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.89"
+
+[lib]
+name = "brossh_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "brossh"
+path = "src/main.rs"
+
+[dependencies]
+audit = { package = "brossh-audit-log", path = "../audit-log" }
+control = { path = "../control" }
+vault-core = { path = "../vault-core" }
+serde_json.workspace = true
+serde.workspace = true
+mcp = { path = "../mcp" }
+brossh-serial = { path = "../serial" }
+telnet-client = { path = "../telnet-client" }
+libc.workspace = true
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-std", "io-util", "signal"] }
+
+[dev-dependencies]
+rmcp = { version = "=3.5.1", features = ["client", "transport-child-process"] }
+tempfile = "3"

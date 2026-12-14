@@ -1,0 +1,37 @@
+[package]
+name = "mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.89"
+[lib]
+name = "brossh_mcp"
+[[bin]]
+name = "brossh-mcp"
+path = "src/main.rs"
+[dependencies]
+audit = { package = "brossh-audit-log", path = "../audit-log" }
+control = { path = "../control" }
+vault-core = { path = "../vault-core" }
+ssh-transport = { path = "../ssh-transport" }
+keyring = { path = "../keyring" }
+rmcp = { version = "=3.5.1", features = ["transport-io", "transport-streamable-http-server"] }
+axum = "0.8"
+async-trait = "0.1"
+clap = { version = "4", features = ["derive"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "signal", "fs", "time"] }
+tokio-util = "0.7"
+rand = "0.10"
+subtle = "2"
+libc = "0.2"
+tempfile = "3"
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+rmcp = { version = "=3.5.1", features = ["client", "transport-child-process"] }
+http-body-util = "0.1"

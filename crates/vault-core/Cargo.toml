@@ -1,0 +1,23 @@
+[package]
+name = "vault-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version = "1.89"
+[dependencies]
+audit = { package = "brossh-audit-log", path = "../audit-log" }
+aes-gcm = "0.10"
+argon2 = "0.5"
+rand = "0.10"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde.workspace = true
+serde_json.workspace = true
+schemars = "1"
+thiserror.workspace = true
+zeroize.workspace = true
+tempfile = "3"
+
+shlex = "2"
+keepass = "0.17"
+[dev-dependencies]
+keepass = { version = "0.17", features = ["save_kdbx4"] }

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=BroSSH
+Comment=SSH client suite
+Exec=brossh-gui %f
+TryExec=brossh-gui
+Icon=io.github.brossh.BroSSH
+StartupWMClass=io.github.brossh.BroSSH
+Terminal=false
+MimeType=application/x-brossh-profile;
+Categories=Network;RemoteAccess;
+X-AppImage-Integrate=false

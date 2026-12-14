@@ -1,0 +1,12 @@
+#![allow(non_upper_case_globals)]
+#![allow(non_camel_case_types)]
+#![allow(non_snake_case)]
+#![allow(clippy::all)]
+#![allow(dead_code)]
+#![allow(improper_ctypes)]
+
+mod ffi;
+
+mod client;
+
+pub use client::VncClient;

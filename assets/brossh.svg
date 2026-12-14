@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <title>BroSSH — glass mug</title>
+  <desc>A translucent glass mug with a generous handle, sloshing dark coffee or tea, a copper amber accent, and a single wisp of steam.</desc>
+  <defs>
+    <linearGradient id="glass" x1="88" y1="148" x2="360" y2="438" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E6F3F6" stop-opacity=".54"/>
+      <stop offset=".34" stop-color="#C4DAE1" stop-opacity=".12"/>
+      <stop offset=".73" stop-color="#90ABB7" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#E2EFF2" stop-opacity=".6"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="86" y1="151" x2="362" y2="433" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3FAFC"/>
+      <stop offset=".45" stop-color="#9EB7C3"/>
+      <stop offset="1" stop-color="#DCE8ED"/>
+    </linearGradient>
+    <linearGradient id="brew" x1="138" y1="222" x2="303" y2="409" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#423028"/>
+      <stop offset=".45" stop-color="#211D1D"/>
+      <stop offset="1" stop-color="#10171D"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="116" y1="238" x2="333" y2="213" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#AE683D"/>
+      <stop offset=".5" stop-color="#E4AC69"/>
+      <stop offset="1" stop-color="#BD7847"/>
+    </linearGradient>
+    <linearGradient id="steam" x1="254" y1="47" x2="232" y2="121" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DBE8ED" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#DBE8ED" stop-opacity=".85"/>
+    </linearGradient>
+    <clipPath id="inside">
+      <path d="M110 176H340L329 371Q327 412 286 412H164Q123 412 121 371Z"/>
+    </clipPath>
+  </defs>
+  <!-- The open handle is deliberately oversized to survive small raster sizes. -->
+  <path d="M351 193H382C466 193 466 333 382 333H347" stroke="#101B24" stroke-width="47" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M351 193H382C466 193 466 333 382 333H347" stroke="url(#glass)" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M358 183H382C420 183 439 214 439 244" stroke="#DCEAF0" stroke-opacity=".85" stroke-width="8" stroke-linecap="round"/>
+  <!-- A dark outline keeps the transparent glass readable on light backgrounds. -->
+  <path d="M93 159H357L344 376Q341 433 287 433H163Q109 433 106 376Z" fill="url(#glass)" stroke="#101B24" stroke-width="20" stroke-linejoin="round"/>
+  <g clip-path="url(#inside)">
+    <path d="M99 235C155 264 187 256 227 231C268 205 298 211 351 230V422H99Z" fill="url(#brew)"/>
+    <path d="M102 235C155 264 187 256 227 231C268 205 298 211 351 230" stroke="url(#copper)" stroke-width="12" stroke-linecap="round"/>
+    <path d="M132 377Q135 399 164 399H286Q316 399 319 377" stroke="#C88B51" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>
+    <path d="M126 189L136 362" stroke="#F0F8FA" stroke-opacity=".19" stroke-width="20" stroke-linecap="round"/>
+  </g>
+  <path d="M93 159H357L344 376Q341 433 287 433H163Q109 433 106 376Z" stroke="url(#edge)" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M100 160H350" stroke="#F2F8FA" stroke-width="14" stroke-linecap="round"/>
+  <path d="M114 179L121 225" stroke="#F5FBFD" stroke-opacity=".9" stroke-width="9" stroke-linecap="round"/>
+  <path d="M333 274L328 353" stroke="#DBEBF1" stroke-opacity=".46" stroke-width="7" stroke-linecap="round"/>
+  <path d="M162 423H285" stroke="#E5F0F4" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+  <path d="M230 118C202 93 265 84 242 49" stroke="url(#steam)" stroke-width="13" stroke-linecap="round"/>
+</svg>

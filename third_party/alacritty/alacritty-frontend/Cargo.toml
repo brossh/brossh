@@ -1,0 +1,17 @@
+
+
+
+[package]
+name = "alacritty-frontend"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+publish = false
+
+[dependencies]
+alacritty_config = { path = "../alacritty_config" }
+alacritty_config_derive = { path = "../alacritty_config_derive" }
+alacritty_terminal = "0.26"
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+toml = "1"

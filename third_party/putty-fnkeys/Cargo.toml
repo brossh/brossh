@@ -1,0 +1,11 @@
+[package]
+name = "putty-fnkeys"
+version = "0.1.0"
+edition = "2021"
+description = "PuTTY's format_function_key, compiled from the vendored upstream terminal.c"
+license = "MIT"
+publish = false
+build = "build.rs"
+
+[build-dependencies]
+cc = "1"

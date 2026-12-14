@@ -1,0 +1,34 @@
+#!/bin/sh
+
+
+
+
+
+set -u
+
+APPDIR="$(dirname "$(readlink -f "$0")")"
+DESK_ID=io.github.brossh.BroSSH
+
+
+name="${ARGV0:-$0}"
+case "${name##*/}" in
+  brossh-cli|brossh) tool=brossh ;;
+  brossh-ctrl) tool=brossh-ctrl ;;
+  brossh-mcp) tool=brossh-mcp ;;
+  brossh-gui) tool=brossh-gui ;;
+  *) tool=brossh-gui ;;
+esac
+
+
+unset ARGV0
+case "${1:-}" in
+  gui|brossh-gui) tool=brossh-gui; shift ;;
+  cli|brossh|brossh-cli) tool=brossh; shift ;;
+  ctrl|brossh-ctrl) tool=brossh-ctrl; shift ;;
+  mcp|brossh-mcp) tool=brossh-mcp; shift ;;
+esac
+if [ "$tool" = brossh-gui ]; then
+  BROSSH_SAMBA_MODULE_DIR="$APPDIR/usr/lib/brossh-samba"
+  export BROSSH_SAMBA_MODULE_DIR
+fi
+exec "$APPDIR/usr/bin/$tool" "$@"

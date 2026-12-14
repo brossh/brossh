@@ -1,0 +1,112 @@
+[package]
+name = "gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+rust-version = "1.95"
+
+[lib]
+name = "brossh_gui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "brossh-gui"
+path = "src/main.rs"
+
+[features]
+default = ["smb"]
+smb = ["dep:remotefs-smb", "dep:pavao", "dep:smb2", "dep:fuser", "netscan/smb"]
+s3 = ["dep:remotefs-aws-s3"]
+
+[dependencies]
+csv = "1"
+
+netscan = { path = "../netscan" }
+audit = { package = "brossh-audit-log", path = "../audit-log" }
+local-autocomplete = { path = "../local-autocomplete" }
+vault-core = { path = "../vault-core" }
+keyring = { path = "../keyring" }
+ssh-transport = { path = "../ssh-transport" }
+control = { path = "../control" }
+mcp = { path = "../mcp" }
+ftp-bridge = { path = "../ftp-bridge" }
+proxy-bridge = { path = "../proxy-bridge" }
+rdp-client = { path = "../rdp-client" }
+vnc-client = { path = "../vnc-client" }
+telnet-client = { path = "../telnet-client" }
+mosh = { path = "../mosh" }
+remotefs = { version = "1.0.1", features = ["tokio"] }
+remotefs-webdav = "1.0.0"
+remotefs-aws-s3 = { version = "1.0.1", optional = true }
+remotefs-ftp = { version = "1.0.0", features = ["tokio-native-tls"] }
+remotefs-smb = { version = "1.0.0", default-features = false, features = ["pavao"], optional = true }
+pavao = { version = "0.3.1", optional = true }
+smb2 = { version = "=0.43.0", optional = true }
+brossh-serial = { path = "../serial" }
+nix = { version = "0.31.3", features = ["signal", "process", "user"] }
+tokio-util = { version = "0.7", features = ["compat"] }
+eframe = { version = "0.37", default-features = false, features = ["clipboard", "default_fonts", "glow", "x11", "wayland"] }
+egui = "0.37"
+
+egui-winit = { version = "0.37", default-features = false, features = ["clipboard", "x11"] }
+
+egui_extras = "0.37"
+
+egui_term = { path = "../../third_party/egui_term" }
+
+putty-fnkeys = { path = "../../third_party/putty-fnkeys" }
+
+alacritty-frontend = { path = "../../third_party/alacritty/alacritty-frontend" }
+
+alacritty_terminal = "0.26"
+
+iterm2-color-schemes = { path = "../../third_party/iterm2-color-schemes" }
+
+
+x11rb = "0.13"
+toml = "1"
+
+nucleo-matcher = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "macros", "fs", "process"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+log = "0.4"
+
+
+rfd = "0.17.2"
+open = "5.4.4"
+regex = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+ksni = "0.3.6"
+notify-rust = "4.18.2"
+zbus = "5.19.0"
+
+md-5 = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+hmac = "0.12"
+data-encoding = "2"
+hex = "0.4"
+semver = "1"
+reqwest = { version = "0.13.2", default-features = false, features = ["rustls", "json", "stream"] }
+futures = "0.3"
+tempfile = "3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+fuser = { version = "0.16", default-features = false, optional = true }
+
+[dev-dependencies]
+
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+cli = { path = "../cli" }
+clap = { version = "4", features = ["derive"] }
+
+ssh-transport = { path = "../ssh-transport", features = ["testing"] }
+
+egui_kittest = { version = "0.37", default-features = false }
+
+rmcp = { version = "=3.5.1", features = ["client", "transport-io"] }
