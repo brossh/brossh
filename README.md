@@ -2,7 +2,7 @@
 
 Independent developer · Rust · Windows & Linux
 
-I make [Shibboleet](https://github.com/brossh/shibboleet), an open-source SSH client for people who work with remote machines and sometimes invite an AI assistant into the terminal. I also make a comedy series about a tea shop with an unusually eventful IT department.
+I make [Shibboleet](https://github.com/brossh/shibboleet), an open-source desktop app for managing servers and supervising AI agents. You can compare results across machines, move files between hosts and decide which changes an agent needs permission to make. I also make a comedy series about a tea shop with an unusually eventful IT department.
 
 [**See the project**](https://brossh.github.io/shibboleet/) · [**Read the development story**](https://brossh.github.io/shibboleet/story.html) · [**Build it locally**](https://brossh.github.io/shibboleet/guide.html)
 
